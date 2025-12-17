@@ -1,19 +1,31 @@
-# PT Registry (local state)
-.pt-registry.json
-.pt.lock
+# Dependencies
+node_modules/
 
-# Logs
-*.log
+# Build output
+dist/
+src-tauri/target/
+
+# Environment
+.env
+.env.local
+.env.*.local
 
 # IDE
-.idea/
 .vscode/
+.idea/
 *.swp
 *.swo
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Logs
+*.log
+
+# PT Runtime state
+.pt-registry.json
+.pt.lock
 
 # Test artifacts
 tests/tmp/
