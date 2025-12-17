@@ -52,23 +52,35 @@ process-tracker
 
 ```json
 {
-  "name": "my-project",
-  "services": [
-    {
-      "name": "backend",
-      "command": "npm run dev",
-      "working_dir": "./backend",
+  "version": "1.0",
+  "project": "my-project",
+  "services": {
+    "backend": {
+      "cmd": "npm run dev",
       "port": 3001,
-      "health_check": "http://localhost:3001/health"
+      "cwd": "./backend",
+      "log": "/tmp/backend.log",
+      "health_check": "http://localhost:3001/health",
+      "health_timeout": 30,
+      "env": {
+        "NODE_ENV": "development"
+      }
     },
-    {
-      "name": "frontend",
-      "command": "npm start",
-      "working_dir": "./frontend",
+    "frontend": {
+      "cmd": "npm start",
       "port": 3000,
+      "cwd": "./frontend",
       "depends_on": ["backend"]
     }
-  ]
+  },
+  "groups": {
+    "all": ["backend", "frontend"]
+  },
+  "defaults": {
+    "log_dir": "/tmp",
+    "health_timeout": 30,
+    "stop_timeout": 10
+  }
 }
 ```
 
@@ -92,14 +104,29 @@ process-tracker
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | string | ✅ | Service identifier |
-| `command` | string | ✅ | Shell command to run |
-| `working_dir` | string | ❌ | Working directory (relative) |
-| `port` | number | ❌ | Port for display |
+| `cmd` | string | ✅ | Shell command to run |
+| `port` | number | ❌ | Port to monitor (external process detection) |
+| `cwd` | string | ❌ | Working directory (relative to project) |
+| `log` | string | ❌ | Log file path |
 | `health_check` | string | ❌ | HTTP URL for health check |
+| `health_timeout` | number | ❌ | Timeout in seconds (default: 30) |
 | `env` | object | ❌ | Environment variables |
 | `depends_on` | string[] | ❌ | Required services |
-| `auto_restart` | boolean | ❌ | Restart on crash |
+
+### Top-Level Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `version` | string | Config version (e.g. "1.0") |
+| `project` | string | Project name |
+| `services` | object | Map of service name → config |
+| `groups` | object | Named groups of services |
+| `defaults` | object | Default values for all services |
+| `aliases` | object | Command shortcuts |
+
+### External Process Detection
+
+If a service has a `port` configured and is **not** started by Process Tracker, the app will still detect it as running if the port is in use. This allows monitoring services started externally (scripts, other terminals, etc.).
 
 ### Files Created
 

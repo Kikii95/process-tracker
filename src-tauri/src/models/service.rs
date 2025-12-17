@@ -14,6 +14,10 @@ pub struct ServiceConfig {
     pub health_check: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub health_timeout: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub env: Option<std::collections::HashMap<String, String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub depends_on: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

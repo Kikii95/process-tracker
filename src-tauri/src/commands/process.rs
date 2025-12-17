@@ -133,7 +133,7 @@ pub async fn get_services(
 
     // Add services from config
     for (name, svc_config) in &config.services {
-        // Check if running
+        // Check if in our registry
         let active = registry.active.iter().find(|s| &s.name == name);
 
         let (status, pid, health, uptime) = if let Some(active_svc) = active {
@@ -147,6 +147,19 @@ pub async fn get_services(
                 )
             } else {
                 (ServiceStatus::Crashed, Some(active_svc.pid), HealthStatus::Unknown, None)
+            }
+        } else if let Some(port) = svc_config.port {
+            // Not in registry - check if port is in use (external process)
+            if ProcessManager::is_port_in_use(port) {
+                let external_pid = ProcessManager::get_pid_on_port(port);
+                (
+                    ServiceStatus::Running,
+                    external_pid,
+                    HealthStatus::Unknown,
+                    None, // No uptime for external processes
+                )
+            } else {
+                (ServiceStatus::Stopped, None, HealthStatus::Unknown, None)
             }
         } else {
             (ServiceStatus::Stopped, None, HealthStatus::Unknown, None)
